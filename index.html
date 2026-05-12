@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Eco-QR Campus – 가천대학교</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{background:#0f1f17;font-family:'Noto Sans KR','Apple SD Gothic Neo',sans-serif;display:flex;justify-content:center;min-height:100vh}
+#app{width:100%;max-width:430px;min-height:100vh;background:#f5f9f5;position:relative;overflow:hidden}
+::-webkit-scrollbar{display:none}
+
+/* Page transition */
+.page{position:absolute;top:0;left:0;width:100%;min-height:100%;padding-bottom:90px;transition:transform .35s cubic-bezier(.4,0,.2,1),opacity .35s cubic-bezier(.4,0,.2,1);will-change:transform,opacity}
+.page.enter-from-right{transform:translateX(100%);opacity:0}
+.page.enter-from-left{transform:translateX(-100%);opacity:0}
+.page.active{transform:translateX(0);opacity:1}
+.page.exit-to-left{transform:translateX(-30%);opacity:0}
+.page.exit-to-right{transform:translateX(30%);opacity:0}
+.page-scroll{overflow-y:auto;height:100vh;padding-bottom:90px}
+
+/* Hero gradient */
+.hero{background:linear-gradient(160deg,#0f2d1f 0%,#1a4a30 40%,#2d6a4f 100%);padding:28px 22px 30px;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:-60px;right:-60px;width:220px;height:220px;background:radial-gradient(circle,rgba(82,183,136,.18) 0%,transparent 70%);pointer-events:none}
+.hero::after{content:'';position:absolute;bottom:-40px;left:-40px;width:180px;height:180px;background:radial-gradient(circle,rgba(82,183,136,.1) 0%,transparent 70%);pointer-events:none}
+.hero-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);border-radius:30px;padding:6px 14px;font-size:11px;color:rgba(255,255,255,.85);margin-bottom:16px;letter-spacing:.3px}
+.hero-title{font-size:28px;font-weight:900;color:#fff;line-height:1.25;margin-bottom:10px;letter-spacing:-.5px}
+.hero-sub{font-size:12px;color:rgba(255,255,255,.65);margin-bottom:22px;line-height:1.7}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.stat{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:14px 8px;text-align:center;backdrop-filter:blur(10px)}
+.stat-num{font-size:24px;font-weight:900;color:#fff;line-height:1}
+.stat-label{font-size:10px;color:rgba(255,255,255,.6);margin-top:4px;letter-spacing:.2px}
+
+/* Sticky header for inner pages */
+.page-header{background:linear-gradient(160deg,#0f2d1f 0%,#1a4a30 100%);padding:22px 22px 20px;position:sticky;top:0;z-index:20}
+.page-header-row{display:flex;align-items:center;justify-content:space-between}
+.page-header-title{font-size:18px;font-weight:700;color:#fff;letter-spacing:-.3px}
+.page-header-sub{font-size:11px;color:rgba(255,255,255,.55);margin-top:2px}
+.page-header-pill{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.15);border-radius:20px;padding:5px 12px;font-size:11px;color:#fff}
+
+/* Cards */
+.surface{background:#fff;border-radius:20px;padding:18px;box-shadow:0 2px 16px rgba(0,0,0,.06);border:1px solid rgba(0,0,0,.04)}
+.surface-sm{background:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 1px 8px rgba(0,0,0,.05);border:1px solid rgba(0,0,0,.04)}
+
+/* Section */
+.section{padding:18px 16px 0}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.section-title{font-size:15px;font-weight:700;color:#0f2d1f;letter-spacing:-.2px}
+.see-all{font-size:12px;color:#52b788;cursor:pointer;background:none;border:none;font-family:inherit;font-weight:500}
+
+/* Season card */
+.season-card{background:#fff;border-radius:20px;padding:18px;margin:16px 16px 0;box-shadow:0 4px 20px rgba(45,106,79,.1);border:1px solid rgba(82,183,136,.15);position:relative;overflow:hidden}
+.season-card::before{content:'';position:absolute;top:-20px;right:-20px;width:100px;height:100px;background:radial-gradient(circle,rgba(82,183,136,.12) 0%,transparent 70%)}
+.season-inner{display:flex;align-items:flex-start;gap:12px;margin-bottom:12px}
+.season-icon-wrap{width:46px;height:46px;background:linear-gradient(135deg,#d8f3dc,#b7e4c7);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.season-title{font-size:14px;font-weight:700;color:#0f2d1f;margin-bottom:3px}
+.season-sub{font-size:11px;color:#888}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:11px;padding:4px 11px;border-radius:20px;font-weight:500}
+
+/* QR Banner */
+.qr-banner{background:linear-gradient(135deg,#1a4a30,#2d6a4f,#40916c);border-radius:20px;margin:12px 16px 0;padding:18px;display:flex;align-items:center;gap:16px;box-shadow:0 6px 24px rgba(45,106,79,.25)}
+.qr-icon-wrap{width:50px;height:50px;background:rgba(255,255,255,.15);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0}
+.qr-text-title{font-size:14px;font-weight:700;color:#fff;margin-bottom:4px}
+.qr-text-sub{font-size:11px;color:rgba(255,255,255,.75);line-height:1.55}
+
+/* Plant grid */
+.plant-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 16px}
+.plant-card{background:#fff;border-radius:20px;padding:16px;cursor:pointer;box-shadow:0 2px 12px rgba(0,0,0,.07);border:1px solid rgba(0,0,0,.04);transition:transform .18s cubic-bezier(.4,0,.2,1),box-shadow .18s;position:relative;overflow:hidden}
+.plant-card:active{transform:scale(.96);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.plant-card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px}
+.plant-emoji{font-size:46px;text-align:center;display:block;margin-bottom:10px;line-height:1}
+.plant-name{font-size:14px;font-weight:700;color:#0f2d1f;margin-bottom:2px;letter-spacing:-.2px}
+.plant-latin{font-size:10px;color:#bbb;font-style:italic;margin-bottom:10px}
+.plant-loc{font-size:10px;color:#ccc;margin-top:8px;display:flex;align-items:center;gap:3px}
+.active-badge{display:inline-block;font-size:9px;padding:3px 8px;border-radius:20px;font-weight:700;margin-bottom:8px;letter-spacing:.2px}
+
+/* Steps */
+.steps-wrap{background:#fff;border-radius:20px;padding:6px 18px;box-shadow:0 2px 12px rgba(0,0,0,.06);border:1px solid rgba(0,0,0,.04)}
+.step{display:flex;align-items:flex-start;gap:14px;padding:14px 0;border-bottom:1px solid #f5f5f5}
+.step:last-child{border-bottom:none}
+.step-num{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#2d6a4f,#52b788);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;box-shadow:0 3px 8px rgba(45,106,79,.3)}
+.step-title{font-size:13px;font-weight:700;color:#0f2d1f;margin-bottom:3px}
+.step-desc{font-size:11px;color:#999;line-height:1.5}
+
+/* Search */
+.search-wrap{margin:16px 16px 0;position:relative}
+.search-icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#bbb;font-size:16px;pointer-events:none}
+.search-box{width:100%;padding:12px 16px 12px 42px;border-radius:14px;border:1px solid #e8e8e8;font-size:13px;outline:none;font-family:inherit;background:#fff;color:#333;box-shadow:0 1px 6px rgba(0,0,0,.05);transition:border-color .2s,box-shadow .2s}
+.search-box:focus{border-color:#52b788;box-shadow:0 0 0 3px rgba(82,183,136,.12)}
+.filter-row{display:flex;gap:8px;padding:12px 16px;overflow-x:auto;scrollbar-width:none}
+.filter-btn{flex-shrink:0;padding:8px 16px;border-radius:24px;font-size:12px;font-weight:500;cursor:pointer;border:1.5px solid #e0e0e0;background:#fff;color:#888;font-family:inherit;transition:all .2s cubic-bezier(.4,0,.2,1)}
+.filter-btn.active{background:linear-gradient(135deg,#2d6a4f,#40916c);color:#fff;border-color:transparent;box-shadow:0 4px 12px rgba(45,106,79,.3)}
+
+/* Mission */
+.mission-header-banner{background:linear-gradient(135deg,#0f2d1f,#2d6a4f);border-radius:20px;padding:18px 20px;margin:16px 16px 14px;box-shadow:0 6px 24px rgba(45,106,79,.25);display:flex;align-items:center;gap:16px}
+.mission-banner-icon{width:48px;height:48px;background:rgba(255,255,255,.12);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0}
+.mission-banner-title{font-size:14px;font-weight:700;color:#fff;margin-bottom:3px}
+.mission-banner-sub{font-size:11px;color:rgba(255,255,255,.7)}
+.mission-card{background:#fff;border-radius:20px;padding:18px;margin-bottom:12px;box-shadow:0 2px 12px rgba(0,0,0,.06);border:1px solid rgba(0,0,0,.04);cursor:pointer;transition:transform .18s cubic-bezier(.4,0,.2,1),box-shadow .18s;position:relative;overflow:hidden}
+.mission-card:active{transform:scale(.98)}
+.mission-card.done{opacity:.75}
+.mission-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;border-radius:4px 0 0 4px}
+.mission-top{display:flex;align-items:flex-start;gap:14px;margin-bottom:12px}
+.mission-icon-wrap{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0}
+.mission-title{font-size:14px;font-weight:700;color:#0f2d1f;margin-bottom:4px;letter-spacing:-.2px}
+.mission-desc{font-size:12px;color:#777;line-height:1.6}
+.mission-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.diff-wrap{display:flex;gap:4px;align-items:center}
+.dot{width:7px;height:7px;border-radius:50%}
+.badge-pill{font-size:10px;padding:4px 11px;border-radius:20px;font-weight:600;margin-left:auto;letter-spacing:.2px}
+.done-check{position:absolute;top:16px;right:16px;width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#2d6a4f,#52b788);display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;box-shadow:0 3px 8px rgba(45,106,79,.35)}
+
+/* Detail overlay */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:100;display:flex;align-items:flex-end;justify-content:center;backdrop-filter:blur(4px);animation:fadeIn .2s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.detail-sheet{background:#fff;border-radius:24px 24px 0 0;width:100%;max-width:430px;max-height:90vh;overflow-y:auto;animation:slideUp .3s cubic-bezier(.4,0,.2,1)}
+@keyframes slideUp{from{transform:translateY(60px);opacity:0}to{transform:translateY(0);opacity:1}}
+.detail-handle{width:40px;height:4px;background:#e0e0e0;border-radius:4px;margin:12px auto 0}
+.detail-header-bg{padding:20px 22px 22px}
+.detail-close{float:right;background:#f5f5f5;border:none;width:30px;height:30px;border-radius:50%;font-size:16px;cursor:pointer;color:#999;display:flex;align-items:center;justify-content:center;font-family:inherit}
+.detail-emoji{font-size:70px;text-align:center;display:block;margin:10px 0 10px}
+.detail-name{font-size:24px;font-weight:900;color:#0f2d1f;text-align:center;margin-bottom:3px;letter-spacing:-.5px}
+.detail-latin{font-size:12px;color:#bbb;font-style:italic;text-align:center;margin-bottom:14px}
+.info-row{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.detail-body{padding:0 22px 32px}
+.detail-section{margin-bottom:20px}
+.detail-section-title{font-size:12px;font-weight:700;color:#52b788;text-transform:uppercase;letter-spacing:1px;margin-bottom:10px}
+.detail-text{font-size:13px;color:#555;line-height:1.8}
+.tip-box{background:linear-gradient(135deg,#f0fdf4,#dcfce7);border-radius:16px;padding:14px 16px;border:1px solid rgba(82,183,136,.2)}
+.tip-text{font-size:12px;color:#2d6a4f;line-height:1.7;font-weight:500}
+.meta-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.meta-box{background:#f8faf8;border-radius:14px;padding:13px 15px;border:1px solid #eee}
+.meta-label{font-size:10px;color:#bbb;margin-bottom:4px;letter-spacing:.3px;font-weight:500}
+.meta-value{font-size:13px;font-weight:700;color:#0f2d1f}
+
+/* About */
+.about-hero{background:linear-gradient(160deg,#0a1f12 0%,#1a4a30 50%,#2d6a4f 100%);padding:40px 22px 36px;text-align:center;position:relative;overflow:hidden}
+.about-hero::before{content:'';position:absolute;top:-80px;left:50%;transform:translateX(-50%);width:300px;height:300px;background:radial-gradient(circle,rgba(82,183,136,.15) 0%,transparent 70%)}
+.about-logo{font-size:58px;margin-bottom:12px;display:block;position:relative}
+.about-title{font-size:26px;font-weight:900;color:#fff;margin-bottom:6px;letter-spacing:-.5px;position:relative}
+.about-sub{font-size:12px;color:rgba(255,255,255,.6);line-height:1.8;position:relative}
+.about-content{padding:22px 16px 20px}
+.intro-card{background:linear-gradient(135deg,#f0fdf4,#fff);border-radius:20px;padding:20px;margin-bottom:20px;border:1px solid rgba(82,183,136,.15);box-shadow:0 4px 16px rgba(45,106,79,.08)}
+.intro-card-title{font-size:13px;font-weight:700;color:#0f2d1f;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.intro-card-text{font-size:12px;color:#666;line-height:1.85}
+.goal-card{background:#fff;border-radius:16px;padding:16px;border:1px solid rgba(0,0,0,.05);display:flex;align-items:center;gap:14px;margin-bottom:10px;box-shadow:0 2px 10px rgba(0,0,0,.05);transition:transform .15s}
+.goal-card:active{transform:scale(.98)}
+.goal-icon{width:42px;height:42px;background:linear-gradient(135deg,#d8f3dc,#b7e4c7);border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;box-shadow:0 3px 8px rgba(45,106,79,.15)}
+.goal-title{font-size:13px;font-weight:700;color:#0f2d1f;margin-bottom:3px}
+.goal-desc{font-size:11px;color:#aaa}
+.team-section-title{font-size:15px;font-weight:700;color:#0f2d1f;margin:20px 0 12px;letter-spacing:-.2px}
+.team-card{background:#fff;border-radius:16px;padding:14px 16px;border:1px solid rgba(0,0,0,.05);display:flex;align-items:center;gap:14px;margin-bottom:10px;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.team-avatar{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:#fff;flex-shrink:0;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.team-name{font-size:14px;font-weight:700;color:#0f2d1f;margin-bottom:2px}
+.team-role{font-size:11px;color:#888}
+.team-dept{font-size:10px;color:#ccc;margin-top:1px}
+
+/* Nav */
+.nav-bar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:rgba(255,255,255,.95);backdrop-filter:blur(20px);border-top:1px solid rgba(0,0,0,.06);display:flex;z-index:50;padding-bottom:env(safe-area-inset-bottom)}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;padding:10px 0 12px;cursor:pointer;border:none;background:none;font-family:inherit;transition:transform .15s}
+.nav-btn:active{transform:scale(.9)}
+.nav-icon{font-size:22px;margin-bottom:2px;transition:transform .2s cubic-bezier(.34,1.56,.64,1)}
+.nav-btn.active .nav-icon{transform:scale(1.15)}
+.nav-label{font-size:10px;font-weight:600;letter-spacing:.2px;transition:color .2s}
+.nav-dot{width:4px;height:4px;border-radius:50%;background:#52b788;margin:2px auto 0;opacity:0;transition:opacity .2s}
+.nav-btn.active .nav-dot{opacity:1}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="page-container" style="position:relative;height:100vh;overflow:hidden"></div>
+  <nav class="nav-bar" id="nav-bar"></nav>
+</div>
+
+<script>
+const PLANTS=[
+  {id:1,name:'철쭉',latin:'Rhododendron schlippenbachii',season:['봄꽃'],type:['관목'],area:'반도체대학 앞',location:'반도체 대학 앞 · 공과대학2 앞',accent:'#b5428a',bg:'#fdf0f8',icon:'🌺',
+   desc:'봄을 대표하는 꽃나무로, 분홍빛 꽃이 무리 지어 피어납니다. 가천대 반도체 대학과 공과대학2 앞에서 만날 수 있으며, 잎과 꽃이 함께 피는 것이 진달래와 다른 점입니다.',
+   bloom:'4월 말 ~ 5월',height:'1~2m',tip:'철쭉은 꽃과 잎에 독성이 있어 먹으면 안 됩니다. 눈으로만 감상하세요!'},
+  {id:2,name:'소나무',latin:'Pinus densiflora',season:['사계절'],type:['교목','상록수'],area:'글로벌센터 앞',location:'글로벌센터 앞',accent:'#1a5e3a',bg:'#edf5ee',icon:'🌲',
+   desc:'한국을 대표하는 상록수. 글로벌센터 앞에서 사계절 내내 푸른 모습을 보여줍니다. 솔방울, 솔잎, 봄의 송화가루까지 다양한 생태 요소를 관찰할 수 있습니다.',
+   bloom:'연중 (상록)',height:'15~25m',tip:'잎이 두 개씩 묶여있으며 나무껍질이 붉은빛을 띠는 것이 특징입니다.'},
+  {id:3,name:'아메리카 느릅나무',latin:'Ulmus americana',season:['여름'],type:['교목','낙엽수'],area:'글로벌센터 앞',location:'글로벌센터 앞',accent:'#3a7e3a',bg:'#edfaf0',icon:'🌳',
+   desc:'북미 원산의 대형 낙엽수로 우산처럼 넓게 퍼지는 수관이 특징입니다. 여름에는 시원한 그늘을 만들어주며, 가을에는 노란 단풍이 아름답습니다.',
+   bloom:'4~5월 (꽃), 10~11월 (단풍)',height:'20~30m',tip:'잎의 양쪽 밑부분이 비대칭인 것이 느릅나무류의 공통 특징입니다.'},
+  {id:4,name:'불두화',latin:'Viburnum opulus f. hydrangeoides',season:['봄꽃'],type:['관목'],area:'글로벌센터 앞',location:'글로벌센터 앞',accent:'#5a9e4a',bg:'#f2fbee',icon:'🌸',
+   desc:"이름처럼 '부처님 머리(불두)'를 닮은 둥근 흰 꽃이 피는 나무입니다. 탐스럽고 단아한 아름다움이 있으며, 열매를 맺지 않는 장식 꽃으로만 이루어져 있습니다.",
+   bloom:'5월 ~ 6월',height:'2~3m',tip:'꽃이 작은 꽃들이 공 모양으로 뭉쳐 달리는 것이 특징입니다. 가까이서 자세히 보면 더 아름다워요.'},
+  {id:5,name:'등수국',latin:'Hydrangea petiolaris',season:['여름꽃'],type:['덩굴 관목'],area:'공과대학2 앞',location:'공과대학2 앞',accent:'#5a6eb5',bg:'#f0f2fc',icon:'💠',
+   desc:'담쟁이처럼 벽면이나 나무를 타고 오르는 덩굴성 수국입니다. 여름에 흰색 꽃이 넓게 펼쳐지며, 줄기에서 뿌리가 나와 표면에 붙는 독특한 생태를 가집니다.',
+   bloom:'6월 ~ 7월',height:'덩굴 (10m+)',tip:'줄기에서 공기 뿌리가 나와 벽면에 붙어 자라는 것이 특징입니다. 어디까지 올라갔는지 찾아보세요!'},
+  {id:6,name:'음나무',latin:'Kalopanax septemlobus',season:['여름'],type:['교목','낙엽수'],area:'공과대학2 앞',location:'공과대학2 앞',accent:'#4a7e5a',bg:'#edfaf3',icon:'🌿',
+   desc:'두릅나무과의 낙엽교목으로 줄기에 굵은 가시가 있는 것이 특징입니다. 손바닥 모양으로 크게 갈라진 잎이 인상적이며, 새순은 나물로 먹기도 합니다.',
+   bloom:'7~8월 (꽃), 10~11월 (단풍)',height:'20~25m',tip:'굵은 가시와 손바닥 모양의 큰 잎이 가장 큰 특징입니다. 가시는 절대 만지지 마세요!'},
+  {id:7,name:'느티나무',latin:'Zelkova serrata',season:['여름'],type:['교목','낙엽수'],area:'공과대학2 앞',location:'공과대학2 앞',accent:'#2d9e6e',bg:'#edfaf3',icon:'🌳',
+   desc:'수백 년을 사는 장수목. 여름엔 넓은 수관이 시원한 그늘을 만들어줍니다. 예로부터 마을의 당산나무로 사랑받아 온 나무로, 공과대학2 앞에서 만날 수 있습니다.',
+   bloom:'4~5월 (꽃), 10~11월 (단풍)',height:'20~25m',tip:'잎 가장자리가 날카로운 톱니 모양이며 나무껍질이 비늘처럼 벗겨지는 특징이 있습니다.'},
+  {id:8,name:'편백나무',latin:'Chamaecyparis obtusa',season:['사계절'],type:['교목','상록수'],area:'공과대학2 앞',location:'공과대학2 앞',accent:'#2a6e4a',bg:'#edf7f0',icon:'🌲',
+   desc:'피톤치드를 가장 많이 발산하는 나무 중 하나. 삼림욕의 대명사로 사계절 초록빛을 유지합니다. 잎을 살짝 비비면 상쾌한 향기가 코끝을 자극합니다.',
+   bloom:'연중 (상록)',height:'30~40m',tip:'잎을 손으로 살짝 비비면 피톤치드의 상쾌한 향기를 맡을 수 있습니다. 꼭 직접 맡아보세요!'},
+  {id:9,name:'등대꽃나무',latin:'Enkianthus perulatus',season:['봄꽃'],type:['관목'],area:'공과대학2 앞',location:'공과대학2 앞',accent:'#c04848',bg:'#fdf2f2',icon:'🔔',
+   desc:'봄에 등대 모양의 종 모양 흰 꽃이 아래를 향해 매달리는 독특한 나무입니다. 가을에는 빨간 단풍도 아름다워 봄가을 모두 매력적인 나무입니다.',
+   bloom:'4월 ~ 5월',height:'1~2m',tip:'꽃이 위가 아닌 아래를 향해 매달리는 모습이 마치 등대를 닮았다고 하여 등대꽃나무라 불립니다.'},
+  {id:10,name:'이팝나무',latin:'Chionanthus retusus',season:['봄꽃'],type:['교목','낙엽수'],area:'공과대학2 앞',location:'공과대학2 앞',accent:'#4a8ea0',bg:'#f0fbfc',icon:'🌸',
+   desc:"'이밥(쌀밥)나무'라고도 불리며, 5월에 나무 전체가 흰 꽃으로 뒤덮입니다. 꽃이 만개하면 마치 하얀 쌀밥을 가득 얹어놓은 것 같아 탄성이 나옵니다.",
+   bloom:'5월',height:'10~15m',tip:'꽃잎이 4장으로 실처럼 가늘게 갈라지는 것이 특징입니다. 만개 시 나무 전체가 새하얗게 보여요!'},
+  {id:11,name:'눈향나무',latin:'Juniperus chinensis var. sargentii',season:['사계절'],type:['관목','상록수'],area:'AI공학관 앞',location:'AI공학관 앞',accent:'#3d7a4a',bg:'#eef7f0',icon:'🌿',
+   desc:'땅을 기듯 낮게 옆으로 퍼져 자라는 상록 관목입니다. 사계절 짙은 초록빛을 유지하며, 잎에서 은은한 향기가 납니다. 조경용으로 많이 심어지며 AI공학관 앞을 푸르게 장식하고 있습니다.',
+   bloom:'연중 (상록)',height:'0.3~1m (포복형)',tip:'위로 자라지 않고 땅 위를 기듯 옆으로 퍼지는 것이 눈향나무만의 특징입니다. 얼마나 넓게 퍼졌는지 살펴보세요!'},
+  {id:12,name:'전나무',latin:'Abies holophylla',season:['사계절'],type:['교목','상록수'],area:'AI공학관 앞',location:'AI공학관 앞',accent:'#2a5e38',bg:'#eaf5ec',icon:'🎄',
+   desc:'크리스마스 트리를 닮은 단정한 원뿔형 수형이 특징인 상록 침엽수입니다. 잎이 납작하고 끝이 뾰족하며, 사계절 짙은 초록을 유지해 웅장한 분위기를 만들어냅니다.',
+   bloom:'연중 (상록)',height:'30~40m',tip:'잎을 뒤집어보면 흰 줄무늬(기공선)가 두 줄 있습니다. 소나무 잎과 어떻게 다른지 비교해보세요!'},
+  {id:13,name:'벚나무',latin:'Prunus serrulata',season:['봄꽃'],type:['교목','낙엽수'],area:'바람개비동산 앞',location:'바람개비동산 앞',accent:'#e07090',bg:'#fff0f5',icon:'🌸',
+   desc:'봄의 상징. 4월 초 연분홍 꽃이 만개해 캠퍼스를 화사하게 물들입니다. 바람이 불면 꽃잎이 눈처럼 흩날리는 모습이 장관을 이루며, 바람개비동산을 봄의 명소로 만들어줍니다.',
+   bloom:'3월 말 ~ 4월 초',height:'10~15m',tip:'꽃잎이 5장이고 꽃받침이 뒤로 젖혀집니다. 꽃잎 끝이 살짝 갈라진 것이 특징이에요!'},
+  {id:14,name:'가이즈카향나무',latin:'Juniperus chinensis cv. Kaizuka',season:['사계절'],type:['교목','상록수'],area:'바람개비동산 앞',location:'바람개비동산 앞',accent:'#4a7a3a',bg:'#eef6ea',icon:'🌀',
+   desc:'나선형으로 비틀리며 위로 자라는 독특한 수형이 인상적인 상록수입니다. 불꽃이 타오르는 듯한 모양 때문에 조경수로 인기가 많으며, 사계절 짙은 초록빛을 유지합니다.',
+   bloom:'연중 (상록)',height:'5~10m',tip:'가지가 나선형으로 비틀려 자라는 것이 가이즈카향나무만의 특징입니다. 아래에서 위를 올려다보면 더 잘 보여요!'},
+  {id:15,name:'목련나무',latin:'Magnolia kobus',season:['봄꽃'],type:['교목','낙엽수'],area:'바람개비동산 앞',location:'바람개비동산 앞',accent:'#c070b0',bg:'#fdf0fa',icon:'🤍',
+   desc:'봄의 전령사. 잎이 나오기 전에 크고 화려한 흰 꽃이 먼저 피어납니다. 꽃 하나의 크기가 손바닥만 하며, 은은한 향기가 주변을 가득 채웁니다. 바람개비동산의 봄을 알리는 나무입니다.',
+   bloom:'3월 중순 ~ 4월 초',height:'8~15m',tip:'꽃잎처럼 보이는 것은 사실 꽃받침잎(악편)과 꽃잎이 함께 모인 것입니다. 가까이서 보면 구조가 더 잘 보여요!'},
+];
+
+const MISSIONS=[
+  {id:1,title:'철쭉 꽃잎 세기',season:'봄',plant:'철쭉',
+   desc:'반도체 대학 앞 철쭉에서 꽃잎이 몇 장인지 세어보세요. 손가락으로 하나씩 짚어가며 세면 더 쉬워요!',
+   badge:'꽃잎 연구원',diff:1,accent:'#b5428a',bg:'#fdf0f8',icon:'🌺'},
+  {id:2,title:'솔방울 찾기',season:'연중',plant:'소나무',
+   desc:'글로벌센터 앞 소나무 아래에서 솔방울을 하나 찾아보세요. 크기가 다른 솔방울 두 개를 찾으면 보너스!',
+   badge:'솔방울 수집가',diff:1,accent:'#1a5e3a',bg:'#edf5ee',icon:'🌲'},
+  {id:3,title:'느릅나무 잎 관찰하기',season:'여름',plant:'아메리카 느릅나무',
+   desc:'글로벌센터 앞 느릅나무 잎을 자세히 보세요. 잎의 양쪽 밑부분이 비대칭인지 확인해보세요.',
+   badge:'잎 관찰자',diff:2,accent:'#3a7e3a',bg:'#edfaf0',icon:'🌳'},
+  {id:4,title:'불두화 꽃 가까이 보기',season:'봄',plant:'불두화',
+   desc:'글로벌센터 앞 불두화 꽃이 공처럼 둥글게 뭉쳐있는 모습을 확인해보세요. 작은 꽃봉오리들을 하나씩 들여다보세요.',
+   badge:'꽃 탐험가',diff:1,accent:'#5a9e4a',bg:'#f2fbee',icon:'🌸'},
+  {id:5,title:'등수국 덩굴 따라가기',season:'여름',plant:'등수국',
+   desc:'공과대학2 앞 등수국이 어디까지 뻗어있는지 줄기를 눈으로 따라가 보세요. 벽면에 어떻게 붙어있는지도 확인해보세요.',
+   badge:'덩굴 탐험가',diff:2,accent:'#5a6eb5',bg:'#f0f2fc',icon:'💠'},
+  {id:6,title:'편백나무 향기 맡기',season:'연중',plant:'편백나무',
+   desc:'공과대학2 앞 편백나무 잎을 손가락으로 살짝 비벼서 향기를 맡아보세요. 상쾌한 피톤치드 향이 느껴지나요?',
+   badge:'향기 감지관',diff:1,accent:'#2a6e4a',bg:'#edf7f0',icon:'🌲'},
+  {id:7,title:'느티나무 그늘 쉬기',season:'여름',plant:'느티나무',
+   desc:'공과대학2 앞 느티나무 아래서 잠깐 멈춰 하늘을 올려다보세요. 나뭇잎 사이로 보이는 하늘이 얼마나 예쁜지 확인해보세요.',
+   badge:'자연 명상가',diff:1,accent:'#2d9e6e',bg:'#edfaf3',icon:'🌳'},
+  {id:8,title:'음나무 가시 관찰하기',season:'연중',plant:'음나무',
+   desc:'공과대학2 앞 음나무 줄기의 굵은 가시를 눈으로만 관찰해보세요. 가시가 얼마나 큰지, 몇 개인지 세어볼 수 있나요?',
+   badge:'가시 관찰자',diff:1,accent:'#4a7e5a',bg:'#edfaf3',icon:'🌿'},
+  {id:9,title:'등대꽃나무 꽃 방향 확인',season:'봄',plant:'등대꽃나무',
+   desc:'공과대학2 앞 등대꽃나무에서 꽃이 어느 방향을 향하고 있는지 확인해보세요. 위를 향하나요, 아래를 향하나요?',
+   badge:'꽃 방향 탐정',diff:2,accent:'#c04848',bg:'#fdf2f2',icon:'🔔'},
+  {id:10,title:'이팝나무 꽃 감상하기',season:'봄',plant:'이팝나무',
+   desc:'공과대학2 앞 이팝나무를 멀리서 전체적으로 바라보세요. 나무 전체가 하얗게 뒤덮인 모습이 마치 쌀밥 같지 않나요?',
+   badge:'봄꽃 감상가',diff:1,accent:'#4a8ea0',bg:'#f0fbfc',icon:'🌸'},
+  {id:11,title:'눈향나무 퍼진 모양 보기',season:'연중',plant:'눈향나무',
+   desc:'AI공학관 앞 눈향나무가 얼마나 넓게 옆으로 퍼져있는지 한 발짝 물러서서 전체 모양을 눈으로 따라가 보세요.',
+   badge:'수형 관찰자',diff:1,accent:'#3d7a4a',bg:'#eef7f0',icon:'🌿'},
+  {id:12,title:'전나무와 소나무 잎 비교',season:'연중',plant:'전나무',
+   desc:'AI공학관 앞 전나무 잎과 근처 소나무 잎을 눈으로 비교해보세요. 모양이 어떻게 다른지 차이를 찾아보세요!',
+   badge:'침엽 탐정',diff:1,accent:'#2a5e38',bg:'#eaf5ec',icon:'🎄'},
+  {id:13,title:'벚꽃 꽃잎 모양 보기',season:'봄',plant:'벚나무',
+   desc:'바람개비동산 앞 벚나무 꽃잎 끝이 살짝 갈라져 있는지 눈으로 확인해보세요. 꽃잎이 몇 장인지도 세어보세요!',
+   badge:'벚꽃 관찰자',diff:1,accent:'#e07090',bg:'#fff0f5',icon:'🌸'},
+  {id:14,title:'가이즈카향나무 나선 찾기',season:'연중',plant:'가이즈카향나무',
+   desc:'바람개비동산 앞 가이즈카향나무 아래에서 위를 올려다보세요. 가지가 나선형으로 비틀려있는 모습이 보이나요?',
+   badge:'나선 발견자',diff:1,accent:'#4a7a3a',bg:'#eef6ea',icon:'🌀'},
+  {id:15,title:'목련 꽃잎 크기 재기',season:'봄',plant:'목련나무',
+   desc:'바람개비동산 앞 목련나무 꽃을 보고 꽃 한 송이의 크기가 손바닥과 비교해 어느 정도인지 확인해보세요.',
+   badge:'꽃 측정가',diff:1,accent:'#c070b0',bg:'#fdf0fa',icon:'🤍'},
+];
+
+const TEAM=[
+  {name:'심*용',role:'팀장 · 총괄기획',dept:'기계공학과',c:'#2d9e6e'},
+  {name:'박*솔',role:'콘텐츠 · 디자인',dept:'기계공학과',c:'#b5428a'},
+  {name:'정*혁',role:'개발 · QR시스템',dept:'전자공학과',c:'#2563eb'},
+  {name:'신*림',role:'캠페인 운영',dept:'스마트시티학과',c:'#c8900a'},
+  {name:'강*진',role:'홍보 · 확산',dept:'배터리공학과',c:'#d44a2a'},
+];
+
+const FILTERS=['전체','봄꽃','여름꽃','사계절','반도체대학 앞','글로벌센터 앞','공과대학2 앞','AI공학관 앞','바람개비동산 앞'];
+const TABS=[{id:'home',icon:'🏠',label:'홈'},{id:'plants',icon:'🌿',label:'식물'},{id:'missions',icon:'🎯',label:'미션'},{id:'about',icon:'ℹ️',label:'소개'}];
+
+let state={tab:'home',prevTab:'home',detail:null,filter:'전체',search:'',done:new Set()};
+const tabOrder=['home','plants','missions','about'];
+
+function setState(patch){
+  const prev=state.tab;
+  Object.assign(state,patch);
+  if(patch.tab && patch.tab!==prev){
+    state.prevTab=prev;
+    transitionTo(patch.tab,prev);
+  } else {
+    renderAll();
+  }
+}
+
+let currentPage=null;
+
+function transitionTo(newTab,oldTab){
+  const container=document.getElementById('page-container');
+  const oldEl=container.querySelector('.page.active');
+  const newEl=buildPage(newTab);
+  newEl.classList.add('page');
+
+  const oldIdx=tabOrder.indexOf(oldTab);
+  const newIdx=tabOrder.indexOf(newTab);
+  const goRight=newIdx>oldIdx;
+
+  newEl.classList.add(goRight?'enter-from-right':'enter-from-left');
+  container.appendChild(newEl);
+
+  requestAnimationFrame(()=>{
+    requestAnimationFrame(()=>{
+      newEl.classList.remove('enter-from-right','enter-from-left');
+      newEl.classList.add('active');
+      if(oldEl){
+        oldEl.classList.add(goRight?'exit-to-left':'exit-to-right');
+        oldEl.addEventListener('transitionend',()=>oldEl.remove(),{once:true});
+      }
+    });
+  });
+  renderNav();
+}
+
+function buildPage(tab){
+  const wrap=document.createElement('div');
+  wrap.className='page-scroll';
+  if(tab==='home') wrap.appendChild(renderHome());
+  else if(tab==='plants') wrap.appendChild(renderPlants());
+  else if(tab==='missions') wrap.appendChild(renderMissions());
+  else wrap.appendChild(renderAbout());
+  return wrap;
+}
+
+function renderAll(){
+  const container=document.getElementById('page-container');
+  container.innerHTML='';
+  const pg=buildPage(state.tab);
+  pg.classList.add('page','active');
+  container.appendChild(pg);
+  renderNav();
+  if(state.detail) showDetail(state.detail);
+}
+
+/* ---- HOME ---- */
+function renderHome(){
+  const d=document.createElement('div');
+
+  // Hero
+  const hero=document.createElement('div');hero.className='hero';
+  hero.innerHTML=`
+    <div class="hero-badge">🌿 캠퍼스 생태 탐험</div>
+    <div class="hero-title">살아있는 가천의<br>자연을 탐험하세요</div>
+    <div class="hero-sub">QR 코드로 캠퍼스 식물의 이름, 개화 시기, 생태 이야기를 알아보세요</div>
+    <div class="stats">
+      <div class="stat"><div class="stat-num">15</div><div class="stat-label">등록 식물</div></div>
+      <div class="stat"><div class="stat-num">15</div><div class="stat-label">체험 미션</div></div>
+      <div class="stat"><div class="stat-num">∞</div><div class="stat-label">자연의 이야기</div></div>
+    </div>`;
+  d.appendChild(hero);
+
+  // Season card
+  const sc=document.createElement('div');sc.className='season-card';
+  sc.innerHTML=`<div class="season-inner"><div class="season-icon-wrap">🌸</div><div><div class="season-title">봄의 가천대학교 캠퍼스</div><div class="season-sub">현재 5월 · 봄꽃 한창 개화 중</div></div></div>`;
+  const tags=document.createElement('div');tags.className='tags';
+  ['철쭉','벚나무','목련나무','불두화','이팝나무','등대꽃나무'].forEach(t=>{
+    const s=document.createElement('span');s.className='tag';s.textContent=t;s.style.cssText='background:#d8f3dc;color:#1a5e3a';tags.appendChild(s);
+  });sc.appendChild(tags);d.appendChild(sc);
+
+  // QR Banner
+  const qr=document.createElement('div');qr.className='qr-banner';
+  qr.style.cssText='background:linear-gradient(135deg,#1a3a6a,#2d5a9e,#4080cc);border-radius:20px;margin:12px 16px 0;padding:18px;display:flex;align-items:center;gap:16px;box-shadow:0 6px 24px rgba(29,78,170,.3);cursor:pointer';
+  qr.innerHTML=`
+    <div style="width:50px;height:50px;background:rgba(255,255,255,.15);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0">📝</div>
+    <div style="flex:1">
+      <div style="font-size:14px;font-weight:700;color:#fff;margin-bottom:4px">앱 사용 후기를 남겨주세요!</div>
+      <div style="font-size:11px;color:rgba(255,255,255,.8);line-height:1.55;margin-bottom:10px">여러분의 소중한 의견이 더 나은 서비스를 만듭니다 🙏</div>
+      <div style="display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.3);border-radius:20px;padding:7px 16px;font-size:12px;font-weight:700;color:#fff">
+        설문조사 참여하기 →
+      </div>
+    </div>`;
+  qr.onclick=()=>window.open('https://docs.google.com/forms/d/e/1FAIpQLSftCdnZjf2cCUTGDGJ4NwvpK3kW2rTanjlpcpcJbDbO0hLpQQ/viewform?usp=publish-editor','_blank');
+  d.appendChild(qr);
+
+  // Plants
+  const sec1=document.createElement('div');sec1.className='section';
+  const sh1=document.createElement('div');sh1.className='section-head';
+  sh1.innerHTML='<span class="section-title">🌿 지금 만나는 식물</span>';
+  const sa=document.createElement('button');sa.className='see-all';sa.textContent='전체 보기 →';sa.onclick=()=>setState({tab:'plants'});
+  sh1.appendChild(sa);sec1.appendChild(sh1);
+  const pg=document.createElement('div');pg.className='plant-grid';pg.style.padding='0';
+  PLANTS.slice(0,4).forEach(p=>{
+    const c=document.createElement('div');c.className='plant-card';
+    c.style.cssText=`background:${p.bg}`;
+    c.innerHTML=`<span class="plant-emoji">${p.icon}</span><div class="plant-name">${p.name}</div><div class="plant-latin">${p.latin}</div>`;
+    const t=document.createElement('div');t.className='tags';t.style.marginBottom='6px';
+    p.season.forEach(s=>{const el=document.createElement('span');el.className='tag';el.textContent=s;el.style.cssText=`background:${p.accent}18;color:${p.accent}`;t.appendChild(el);});
+    c.appendChild(t);
+    const loc=document.createElement('div');loc.className='plant-loc';loc.innerHTML=`<span>📍</span>${p.area||p.location}`;c.appendChild(loc);
+    c.style.setProperty('--accent',p.accent);
+    c.onclick=()=>{state.detail=p;showDetail(p)};pg.appendChild(c);
+  });
+  sec1.appendChild(pg);d.appendChild(sec1);
+
+  // Missions preview
+  const sec2=document.createElement('div');sec2.className='section';
+  const sh2=document.createElement('div');sh2.className='section-head';
+  sh2.innerHTML='<span class="section-title">🎯 이 계절 추천 미션</span>';
+  const sa2=document.createElement('button');sa2.className='see-all';sa2.textContent='모두 보기 →';sa2.onclick=()=>setState({tab:'missions'});
+  sh2.appendChild(sa2);sec2.appendChild(sh2);
+  MISSIONS.filter(m=>m.season==='봄').slice(0,2).forEach(m=>{
+    const mc=document.createElement('div');
+    mc.className='surface-sm';mc.style.cssText='display:flex;align-items:center;gap:14px;margin-bottom:10px;cursor:pointer';
+    mc.innerHTML=`<div style="width:44px;height:44px;border-radius:13px;background:${m.bg};display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0">${m.icon}</div><div style="flex:1"><div style="font-size:13px;font-weight:700;color:#0f2d1f;margin-bottom:2px">${m.title}</div><div style="font-size:11px;color:#bbb">${m.plant}</div></div><span style="font-size:10px;padding:5px 11px;border-radius:20px;background:${m.bg};color:${m.accent};font-weight:600">🏅 ${m.badge}</span>`;
+    sec2.appendChild(mc);
+  });
+  d.appendChild(sec2);
+
+  // How-to
+  const sec3=document.createElement('div');sec3.className='section';
+  sec3.innerHTML='<div class="section-head"><span class="section-title">📖 이용 방법</span></div>';
+  const sw=document.createElement('div');sw.className='steps-wrap';
+  [{n:1,t:'식물 표지판 발견',d:'캠퍼스 곳곳의 QR 안내판을 찾으세요'},{n:2,t:'QR 코드 스캔',d:'카메라로 QR을 스캔하면 이 페이지로!'},{n:3,t:'생태 정보 탐색',d:'식물의 이름, 개화시기, 생태 이야기 확인'},{n:4,t:'미션 참여',d:'관심 미션을 완료하고 배지를 획득하세요'}].forEach(s=>{
+    sw.innerHTML+=`<div class="step"><div class="step-num">${s.n}</div><div><div class="step-title">${s.t}</div><div class="step-desc">${s.d}</div></div></div>`;
+  });
+  sec3.appendChild(sw);d.appendChild(sec3);
+  return d;
+}
+
+/* ---- PLANTS ---- */
+function renderPlants(){
+  const d=document.createElement('div');
+  const hdr=document.createElement('div');hdr.className='page-header';
+  hdr.innerHTML=`<div class="page-header-row"><div><div class="page-header-title">식물 도감</div><div class="page-header-sub">가천대학교 캠퍼스 생태 식물</div></div><div class="page-header-pill">🌿 ${PLANTS.length}종</div></div>`;
+  d.appendChild(hdr);
+
+  const sw=document.createElement('div');sw.className='search-wrap';
+  sw.innerHTML='<span class="search-icon">🔍</span>';
+  const sb=document.createElement('input');sb.className='search-box';sb.placeholder='식물 이름, 계절, 특징으로 검색...';sb.value=state.search;
+  sb.oninput=e=>{state.search=e.target.value;const pg=d.querySelector('.plant-grid');pg.innerHTML='';buildPlantGrid(pg);};
+  sw.appendChild(sb);d.appendChild(sw);
+
+  const fr=document.createElement('div');fr.className='filter-row';
+  FILTERS.forEach(f=>{
+    const b=document.createElement('button');b.className='filter-btn'+(state.filter===f?' active':'');b.textContent=f;
+    b.onclick=()=>{state.filter=f;fr.querySelectorAll('.filter-btn').forEach(x=>x.classList.remove('active'));b.classList.add('active');const pg=d.querySelector('.plant-grid');pg.innerHTML='';buildPlantGrid(pg);};
+    fr.appendChild(b);
+  });d.appendChild(fr);
+
+  const pg=document.createElement('div');pg.className='plant-grid';pg.style.cssText='padding:8px 16px 16px';
+  buildPlantGrid(pg);d.appendChild(pg);return d;
+}
+
+function buildPlantGrid(pg){
+  const q=state.search.toLowerCase();
+  PLANTS.filter(p=>{
+    const ms=!q||p.name.includes(state.search)||p.latin.toLowerCase().includes(q);
+    const mf=state.filter==='전체'||p.season.includes(state.filter)||(p.area&&p.area.includes(state.filter));
+    return ms&&mf;
+  }).forEach(p=>{
+    const c=document.createElement('div');c.className='plant-card';c.style.background=p.bg;
+    c.innerHTML=`<span class="plant-emoji">${p.icon}</span><div class="plant-name">${p.name}</div><div class="plant-latin">${p.latin}</div>`;
+    const t=document.createElement('div');t.className='tags';t.style.marginBottom='6px';
+    p.season.forEach(s=>{const el=document.createElement('span');el.className='tag';el.textContent=s;el.style.cssText=`background:${p.accent}18;color:${p.accent}`;t.appendChild(el);});
+    c.appendChild(t);
+    const loc=document.createElement('div');loc.className='plant-loc';loc.innerHTML=`<span>📍</span>${p.area||p.location}`;c.appendChild(loc);
+    c.onclick=()=>{state.detail=p;showDetail(p)};pg.appendChild(c);
+  });
+}
+
+/* ---- MISSIONS ---- */
+function renderMissions(){
+  const d=document.createElement('div');
+  const hdr=document.createElement('div');hdr.className='page-header';
+  hdr.innerHTML=`<div class="page-header-row"><div><div class="page-header-title">참여 미션</div><div class="page-header-sub">식물을 직접 관찰하고 배지를 획득하세요!</div></div><div class="page-header-pill" id="mission-count">🎯 ${state.done.size}/${MISSIONS.length}</div></div>`;
+  d.appendChild(hdr);
+
+  const banner=document.createElement('div');banner.className='mission-header-banner';
+  banner.innerHTML=`<div class="mission-banner-icon">🌸</div><div><div class="mission-banner-title">봄 시즌 미션 진행 중</div><div class="mission-banner-sub">지금 계절에 맞는 식물을 찾아보세요!</div></div>`;
+  d.appendChild(banner);
+
+  const inner=document.createElement('div');inner.style.padding='0 16px 16px';
+  MISSIONS.forEach(m=>{
+    const mc=document.createElement('div');mc.className='mission-card'+(state.done.has(m.id)?' done':'');
+    mc.style.setProperty('--mc','before');
+    mc.innerHTML=`
+      <style>.mission-card[data-id="${m.id}"]::before{background:${m.accent}}</style>
+      ${state.done.has(m.id)?`<div class="done-check">✓</div>`:''}
+      <div class="mission-top">
+        <div class="mission-icon-wrap" style="background:${m.bg}">${m.icon}</div>
+        <div style="flex:1">
+          <div class="mission-title">${m.title}</div>
+          <div class="mission-desc">${m.desc}</div>
+        </div>
+      </div>
+      <div class="mission-meta">
+        <span class="tag" style="background:${m.bg};color:${m.accent}">${m.season}</span>
+        <span class="badge-pill" style="background:${m.bg};color:${m.accent}">🏅 ${m.badge}</span>
+      </div>`;
+    mc.setAttribute('data-id',m.id);
+    mc.querySelector('style');
+    // set ::before via border-left instead
+    mc.style.borderLeft=`4px solid ${m.accent}`;
+    mc.onclick=()=>{
+      const nd=new Set(state.done);
+      const wasAdded=!nd.has(m.id);
+      wasAdded?nd.add(m.id):nd.delete(m.id);
+      state.done=nd;
+      if(wasAdded) launchConfetti();
+      // re-render missions page
+      const container=document.getElementById('page-container');
+      const activePg=container.querySelector('.page.active');
+      if(activePg){
+        activePg.innerHTML='';
+        activePg.appendChild(renderMissions());
+      }
+    };
+    inner.appendChild(mc);
+  });
+  d.appendChild(inner);return d;
+}
+
+/* ---- ABOUT ---- */
+function renderAbout(){
+  const d=document.createElement('div');
+  d.innerHTML=`<div class="about-hero"><span class="about-logo">🌿</span><div class="about-title">Eco-QR Campus</div><div class="about-sub">캠퍼스 생태 환경 인식 개선 프로젝트<br>2026 Artechne Project #02</div></div>`;
+  const c=document.createElement('div');c.className='about-content';
+  c.innerHTML=`
+    <div class="intro-card">
+      <div class="intro-card-title">🌱 프로젝트 소개</div>
+      <div class="intro-card-text">Eco-QR Campus는 가천대학교 교내 식물 및 생태 요소에 QR 코드를 설치하여, 학생들이 스마트폰으로 스캔해 캠퍼스 생태 정보를 쉽게 접할 수 있도록 하는 환경 인식 개선 프로젝트입니다.</div>
+    </div>
+    <div style="font-size:15px;font-weight:700;color:#0f2d1f;margin-bottom:12px;letter-spacing:-.2px">🎯 프로젝트 목표</div>
+    <div class="goal-card"><div class="goal-icon">🌍</div><div><div class="goal-title">환경 인식 개선</div><div class="goal-desc">캠퍼스 식물에 대한 학생 인지도 향상</div></div></div>
+    <div class="goal-card"><div class="goal-icon">📱</div><div><div class="goal-title">QR 기반 정보 제공</div><div class="goal-desc">스캔 즉시 생태 정보를 디지털로 전달</div></div></div>
+    <div class="goal-card"><div class="goal-icon">🏃</div><div><div class="goal-title">참여형 미션</div><div class="goal-desc">능동적 자연 관찰 경험 유도</div></div></div>
+    <div class="goal-card"><div class="goal-icon">📊</div><div><div class="goal-title">데이터 기반 분석</div><div class="goal-desc">사전·사후 설문으로 효과 측정</div></div></div>
+    <div class="team-section-title">👥 팀 하이 (Hi-Team)</div>`;
+  TEAM.forEach(m=>{
+    const tc=document.createElement('div');tc.className='team-card';
+    tc.innerHTML=`<div class="team-avatar" style="background:${m.c}">${m.name[0]}</div><div><div class="team-name">${m.name}</div><div class="team-role">${m.role}</div><div class="team-dept">${m.dept}</div></div>`;
+    c.appendChild(tc);
+  });
+  d.appendChild(c);return d;
+}
+
+/* ---- DETAIL ---- */
+function showDetail(p){
+  document.getElementById('detail-overlay')?.remove();
+  const ov=document.createElement('div');ov.className='overlay';ov.id='detail-overlay';
+  ov.onclick=()=>{ov.remove();state.detail=null};
+  const sh=document.createElement('div');sh.className='detail-sheet';sh.onclick=e=>e.stopPropagation();
+  sh.innerHTML=`
+    <div class="detail-handle"></div>
+    <div class="detail-header-bg">
+      <button class="detail-close" id="detail-close-btn">✕</button>
+      <span class="detail-emoji">${p.icon}</span>
+      <div class="detail-name">${p.name}</div>
+      <div class="detail-latin">${p.latin}</div>
+      <div class="info-row">
+        ${p.season.map(t=>`<span class="tag" style="background:${p.accent}18;color:${p.accent}">${t}</span>`).join('')}
+        ${p.type.map(t=>`<span class="tag" style="background:#f0f0f0;color:#888">${t}</span>`).join('')}
+        <span class="tag" style="background:#d8f3dc;color:#1a5e3a">📍 ${p.area||p.location}</span>
+      </div>
+    </div>
+    <div class="detail-body">
+      <div class="detail-section">
+        <div class="detail-section-title">생태 정보</div>
+        <div class="detail-text">${p.desc}</div>
+        <div class="meta-grid">
+          <div class="meta-box"><div class="meta-label">개화 / 단풍 시기</div><div class="meta-value">${p.bloom}</div></div>
+          <div class="meta-box"><div class="meta-label">수고</div><div class="meta-value">${p.height}</div></div>
+        </div>
+      </div>
+      <div class="detail-section">
+        <div class="detail-section-title">관찰 포인트</div>
+        <div class="tip-box"><div class="tip-text">🔍 ${p.tip}</div></div>
+      </div>
+    </div>`;
+  ov.appendChild(sh);
+  document.getElementById('app').appendChild(ov);
+  sh.querySelector('#detail-close-btn').onclick=()=>{ov.remove();state.detail=null};
+}
+
+/* ---- NAV ---- */
+function renderNav(){
+  const nav=document.getElementById('nav-bar');nav.innerHTML='';
+  TABS.forEach(t=>{
+    const b=document.createElement('button');b.className='nav-btn'+(state.tab===t.id?' active':'');
+    b.style.color=state.tab===t.id?'#2d6a4f':'#bbb';
+    b.innerHTML=`<span class="nav-icon">${t.icon}</span><span class="nav-label" style="color:${state.tab===t.id?'#2d6a4f':'#bbb'}">${t.label}</span><div class="nav-dot"></div>`;
+    b.onclick=()=>{if(state.tab!==t.id)setState({tab:t.id,detail:null})};
+    nav.appendChild(b);
+  });
+}
+
+
+/* ---- CONFETTI ---- */
+function launchConfetti(){
+  const colors=['#52b788','#e8779a','#c8900a','#d44a2a','#b5428a','#b07e00','#9230a0','#2d9e6e','#ffdd57'];
+  const shapes=['●','■','▲','★','✦'];
+  const count=60;
+  const pieces=[];
+
+  for(let i=0;i<count;i++){
+    const el=document.createElement('span');
+    const color=colors[Math.floor(Math.random()*colors.length)];
+    const shape=shapes[Math.floor(Math.random()*shapes.length)];
+    const x=Math.random()*100;
+    const size=Math.random()*10+6;
+    const delay=Math.random()*300;
+    const duration=Math.random()*800+900;
+    const swing=Math.random()*80-40;
+    const rot=Math.random()*720-360;
+
+    el.textContent=shape;
+    el.style.cssText=`position:fixed;top:-24px;left:${x}%;font-size:${size}px;color:${color};pointer-events:none;z-index:9999;opacity:1;will-change:transform,top,opacity;`;
+    document.body.appendChild(el);
+    pieces.push({el,swing,rot,duration,delay});
+  }
+
+  requestAnimationFrame(()=>{
+    requestAnimationFrame(()=>{
+      pieces.forEach(({el,swing,rot,duration,delay})=>{
+        setTimeout(()=>{
+          el.style.transition=`top ${duration}ms cubic-bezier(.25,.46,.45,.94), transform ${duration}ms cubic-bezier(.25,.46,.45,.94), opacity ${duration*0.35}ms ${duration*0.65}ms ease`;
+          el.style.top='110vh';
+          el.style.transform=`translateX(${swing}px) rotate(${rot}deg)`;
+          el.style.opacity='0';
+          setTimeout(()=>el.remove(), duration+400);
+        }, delay);
+      });
+    });
+  });
+}
+
+// Init
+renderAll();
+</script>
+</body>
+</html>
